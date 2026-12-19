@@ -227,3 +227,4 @@ pipeline {
 ## 👤 Auteur
 
 **ESPRIT — UP ASI**  
+Pipeline CI declenche automatiquement par webhook GitHub.
