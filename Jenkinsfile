@@ -41,6 +41,9 @@ pipeline {
         }
 
         stage('SonarQube Analysis') {
+            when {
+                expression { sh(returnStatus: true, script: 'curl -sf http://localhost:9000/api/system/status | grep -q UP') == 0 }
+            }
             steps {
                 dir('backend') {
                     withSonarQubeEnv('SonarQube') {
@@ -51,6 +54,9 @@ pipeline {
         }
 
         stage('Quality Gate') {
+            when {
+                expression { sh(returnStatus: true, script: 'curl -sf http://localhost:9000/api/system/status | grep -q UP') == 0 }
+            }
             steps {
                 timeout(time: 5, unit: 'MINUTES') {
                     waitForQualityGate abortPipeline: true
@@ -88,6 +94,16 @@ pipeline {
                 always {
                     sh 'docker logout || true'
                 }
+            }
+        }
+
+        stage('Deploy to Kubernetes') {
+            steps {
+                sh 'kubectl apply -f k8s/'
+                sh 'kubectl set image deployment/backend backend=$BACKEND_IMAGE:$BUILD_NUMBER'
+                sh 'kubectl set image deployment/frontend frontend=$FRONTEND_IMAGE:$BUILD_NUMBER'
+                sh 'kubectl rollout status deployment/backend --timeout=600s'
+                sh 'kubectl rollout status deployment/frontend --timeout=600s'
             }
         }
 
