@@ -10,9 +10,6 @@ pipeline {
         DOCKER_USER = 'molkaboukoum'
         BACKEND_IMAGE = 'molkaboukoum/boukoummolka_4actuariat_gestionprojets_backend'
         FRONTEND_IMAGE = 'molkaboukoum/boukoummolka_4actuariat_gestionprojets_frontend'
-        DOCKER_USER = 'molkaboukoum'
-        BACKEND_IMAGE = 'molkaboukoum/boukoummolka_4actuariat_gestionprojets_backend'
-        FRONTEND_IMAGE = 'molkaboukoum/boukoummolka_4actuariat_gestionprojets_frontend'
     }
 
     stages {
