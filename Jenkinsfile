@@ -7,6 +7,12 @@ pipeline {
 
     environment {
         NG_CLI_ANALYTICS = 'false'
+        DOCKER_USER = 'molkaboukoum'
+        BACKEND_IMAGE = 'molkaboukoum/boukoummolka_4actuariat_gestionprojets_backend'
+        FRONTEND_IMAGE = 'molkaboukoum/boukoummolka_4actuariat_gestionprojets_frontend'
+        DOCKER_USER = 'molkaboukoum'
+        BACKEND_IMAGE = 'molkaboukoum/boukoummolka_4actuariat_gestionprojets_backend'
+        FRONTEND_IMAGE = 'molkaboukoum/boukoummolka_4actuariat_gestionprojets_frontend'
     }
 
     stages {
@@ -60,6 +66,30 @@ pipeline {
                 dir('frontend') {
                     sh 'npm install'
                     sh 'npm run build'
+                }
+            }
+        }
+
+        stage('Build Docker Images') {
+            steps {
+                sh 'docker build -t $BACKEND_IMAGE:$BUILD_NUMBER -t $BACKEND_IMAGE:latest backend'
+                sh 'docker build -t $FRONTEND_IMAGE:$BUILD_NUMBER -t $FRONTEND_IMAGE:latest frontend'
+            }
+        }
+
+        stage('Push DockerHub') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DH_USER', passwordVariable: 'DH_PASS')]) {
+                    sh 'echo "$DH_PASS" | docker login -u "$DH_USER" --password-stdin'
+                    sh 'docker push $BACKEND_IMAGE:$BUILD_NUMBER'
+                    sh 'docker push $BACKEND_IMAGE:latest'
+                    sh 'docker push $FRONTEND_IMAGE:$BUILD_NUMBER'
+                    sh 'docker push $FRONTEND_IMAGE:latest'
+                }
+            }
+            post {
+                always {
+                    sh 'docker logout || true'
                 }
             }
         }
