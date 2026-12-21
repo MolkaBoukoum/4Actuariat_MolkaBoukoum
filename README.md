@@ -228,3 +228,5 @@ pipeline {
 
 **ESPRIT — UP ASI**  
 Pipeline CI declenche automatiquement par webhook GitHub.
+
+Test total : push, webhook, pipeline, Kubernetes, monitoring.
