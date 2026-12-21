@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    parameters {
+        string(name: 'CPU_THRESHOLD', defaultValue: '80', description: 'Seuil CPU en pourcent pour declencher l alerte Prometheus')
+    }
+
     triggers {
         githubPush()
     }
@@ -104,6 +108,13 @@ pipeline {
                 sh 'kubectl set image deployment/frontend frontend=$FRONTEND_IMAGE:$BUILD_NUMBER'
                 sh 'kubectl rollout status deployment/backend --timeout=600s'
                 sh 'kubectl rollout status deployment/frontend --timeout=600s'
+            }
+        }
+
+        stage('Configure CPU Alert') {
+            steps {
+                sh 'kubectl apply -f monitoring/grafana.yaml'
+                sh 'bash monitoring/apply-alerting.sh "$CPU_THRESHOLD"'
             }
         }
 

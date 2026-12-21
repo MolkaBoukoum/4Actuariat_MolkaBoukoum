@@ -1,0 +1,11 @@
+groups:
+  - name: cpu-alerts
+    rules:
+      - alert: HighCPUUsage
+        expr: process_cpu_usage{job="spring-backend"} * 100 > __THRESHOLD__
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU eleve sur {{ $labels.instance }}"
+          description: "La consommation CPU du backend est de {{ printf \"%.1f\" $value }} %, au-dessus du seuil configure de __THRESHOLD__ %."
