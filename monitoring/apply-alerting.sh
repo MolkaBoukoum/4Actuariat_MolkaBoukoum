@@ -43,7 +43,23 @@ YAML
 fi
 
 kubectl apply -f "$DIR/prometheus.yaml" -f "$DIR/alertmanager.yaml"
-kubectl rollout restart deployment/prometheus deployment/alertmanager
+
+# Alertmanager n'est redemarre que si sa configuration (emails) a change.
+if [ -n "$SENDER" ] && [ -n "$RECIPIENT" ]; then
+  kubectl rollout restart deployment/alertmanager
+fi
 kubectl rollout status deployment/prometheus --timeout=300s
 kubectl rollout status deployment/alertmanager --timeout=300s
-echo ">> Termine. Seuil CPU actif : ${THRESHOLD} %"
+
+# Prometheus n'est PAS redemarre : on attend que la nouvelle regle soit
+# visible dans le pod, puis on la recharge a chaud. Ainsi les alertes en cours
+# gardent leur etat et l'email RESOLVED peut partir.
+echo ">> Attente de la propagation de la regle (jusqu'a 2 min)..."
+for i in $(seq 1 24); do
+  if kubectl exec deploy/prometheus -- grep -q -E "> ${THRESHOLD}\$" /etc/prometheus/rules/cpu-rules.yml 2>/dev/null; then
+    break
+  fi
+  sleep 5
+done
+kubectl exec deploy/prometheus -- wget -qO- --post-data='' http://localhost:9090/-/reload
+echo ">> Termine. Seuil CPU actif : ${THRESHOLD} % (Prometheus recharge sans redemarrage)"
